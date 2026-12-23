@@ -1,0 +1,115 @@
+<section class="page">
+  <header class="page-header">
+    <h1>Buscar lugares próximos</h1>
+    <p class="muted">Informe um ponto e um raio para encontrar lugares ao redor.</p>
+  </header>
+
+  <div class="layout">
+    <div class="sidebar">
+      <form class="card search-form" [formGroup]="form" (ngSubmit)="search()" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="lat">Latitude</label>
+            <input id="lat" type="number" step="any" formControlName="lat" />
+            @if (errorFor('lat'); as message) {
+              <small class="field-error" data-testid="lat-error">{{ message }}</small>
+            }
+          </div>
+          <div class="field">
+            <label for="lon">Longitude</label>
+            <input id="lon" type="number" step="any" formControlName="lon" />
+            @if (errorFor('lon'); as message) {
+              <small class="field-error" data-testid="lon-error">{{ message }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="radius">Raio (metros)</label>
+            <input
+              id="radius"
+              type="number"
+              min="1"
+              max="50000"
+              step="100"
+              formControlName="radiusM"
+            />
+            @if (errorFor('radiusM'); as message) {
+              <small class="field-error" data-testid="radius-error">{{ message }}</small>
+            }
+          </div>
+          <div class="field">
+            <label for="category">Categoria</label>
+            <select id="category" formControlName="category">
+              <option value="">Todas</option>
+              @for (category of categories; track category) {
+                <option [value]="category">{{ categoryLabels[category] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="useMyLocation()"
+            [disabled]="locating()"
+          >
+            {{ locating() ? 'Localizando…' : 'Usar minha localização' }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading()">
+            {{ loading() ? 'Buscando…' : 'Buscar' }}
+          </button>
+        </div>
+        @if (locationError()) {
+          <small class="field-error">{{ locationError() }}</small>
+        }
+      </form>
+
+      @if (error()) {
+        <div class="alert alert-error" role="alert" data-testid="search-error">{{ error() }}</div>
+      }
+
+      @if (loading()) {
+        <p class="muted" data-testid="loading">Carregando resultados…</p>
+      } @else if (results(); as items) {
+        <div class="card results">
+          <h2>{{ items.length }} {{ items.length === 1 ? 'resultado' : 'resultados' }}</h2>
+          @if (items.length === 0) {
+            <p class="muted" data-testid="empty">Nenhum lugar encontrado neste raio.</p>
+          } @else {
+            <ul class="result-list">
+              @for (place of items; track place.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="result-item"
+                    data-testid="result-item"
+                    [class.active]="place.id === selectedId()"
+                    [attr.aria-pressed]="place.id === selectedId()"
+                    (click)="select(place.id)"
+                  >
+                    <span class="result-name">{{ place.name }}</span>
+                    <span class="badge">{{ place.category | categoryLabel }}</span>
+                    <span class="result-distance">{{ place.distance_m | distance }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+
+    <app-places-map
+      class="map"
+      [center]="mapCenter()"
+      [radiusM]="mapRadius()"
+      [places]="results() ?? []"
+      [selectedId]="selectedId()"
+      (markerSelected)="select($event)"
+    />
+  </div>
+</section>

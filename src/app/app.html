@@ -1,0 +1,15 @@
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a routerLink="/" class="brand">Geo Search</a>
+    <nav aria-label="Navegação principal">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Buscar</a
+      >
+      <a routerLink="/lugares" routerLinkActive="active">Lugares</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

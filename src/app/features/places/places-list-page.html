@@ -1,0 +1,74 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Todos os lugares</h1>
+      <p class="muted">
+        {{ total() }} {{ total() === 1 ? 'lugar cadastrado' : 'lugares cadastrados' }}
+      </p>
+    </div>
+    <div class="field filter">
+      <label for="category-filter">Categoria</label>
+      <select id="category-filter" [ngModel]="category()" (ngModelChange)="changeCategory($event)">
+        <option value="">Todas</option>
+        @for (item of categories; track item) {
+          <option [value]="item">{{ categoryLabels[item] }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="card table-wrapper" [class.is-loading]="loading()">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">Categoria</th>
+          <th scope="col" class="num">Latitude</th>
+          <th scope="col" class="num">Longitude</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (place of items(); track place.id) {
+          <tr>
+            <td>{{ place.name }}</td>
+            <td>
+              <span class="badge">{{ place.category | categoryLabel }}</span>
+            </td>
+            <td class="num">{{ place.lat }}</td>
+            <td class="num">{{ place.lon }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted empty">
+              {{ loading() ? 'Carregando…' : 'Nenhum lugar encontrado.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pagination" aria-label="Paginação">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="!hasPrevious() || loading()"
+      (click)="goTo(page() - 1)"
+    >
+      Anterior
+    </button>
+    <span>Página {{ page() }} de {{ totalPages() }}</span>
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="!hasNext() || loading()"
+      (click)="goTo(page() + 1)"
+    >
+      Próxima
+    </button>
+  </nav>
+</section>
